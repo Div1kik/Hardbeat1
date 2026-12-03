@@ -1,0 +1,136 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#090a0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Тренер</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏋️</text></svg>">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body data-theme="dark">
+
+<header class="appbar">
+  <div class="logo">🏋️</div>
+  <div>
+    <div class="app-title">Конструктор</div>
+    <div class="app-sub">Тренировки • Схемы • Программы</div>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<nav class="bottom-nav" id="nav">
+  <button type="button" data-tab="program" class="active"><span class="ico">📋</span>Программа</button>
+  <button type="button" data-tab="calories"><span class="ico">🥗</span>Калории</button>
+  <button type="button" data-tab="timer"><span class="ico">⏱</span>Таймер</button>
+  <button type="button" data-tab="trainer"><span class="ico">🤝</span>Тренер</button>
+  <button type="button" data-tab="history"><span class="ico">📊</span>История</button>
+  <button type="button" data-tab="settings"><span class="ico">⚙️</span>Настройки</button>
+</nav>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-card">
+    <h2 id="modal-title">Упражнение</h2>
+    <label>Название
+      <div class="name-row">
+        <input id="f-name" autocomplete="off" placeholder="Своё название...">
+        <button id="btn-open-picker" type="button" class="btn-secondary picker-trigger" title="Выбрать из библиотеки">📚</button>
+      </div>
+    </label>
+    <div class="row">
+      <label>Подходы <input id="f-sets" type="number" inputmode="numeric" min="1" value="3"></label>
+      <label>Повторы <input id="f-reps" type="number" inputmode="numeric" min="1" value="10"></label>
+      <label>Вес, кг <input id="f-weight" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label>
+      <label>Отдых, с <input id="f-rest" type="number" inputmode="numeric" min="0" value="90"></label>
+    </div>
+    <label>Техника
+      <textarea id="f-technique" rows="3" placeholder="Ключевые моменты выполнения"></textarea>
+    </label>
+    <div class="modal-actions">
+      <button id="modal-save" type="button" class="btn-primary">Сохранить</button>
+      <button id="modal-cancel" type="button" class="btn-secondary">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div id="picker-modal" class="modal hidden">
+  <div class="modal-card">
+    <div class="picker-head">
+      <h2>Библиотека и схемы</h2>
+      <button id="picker-cancel" type="button" class="btn-secondary picker-close">Закрыть</button>
+    </div>
+    <input type="text" id="picker-search" placeholder="🔍 Поиск упражнения или группы..." autocomplete="off">
+    <div id="picker-chips" class="picker-chips"></div>
+    <div id="picker-list" class="picker-list"></div>
+  </div>
+</div>
+
+<div id="food-modal" class="modal hidden">
+  <div class="modal-card">
+    <h2>Добавить приём пищи</h2>
+    <label>Название <input id="food-name" autocomplete="off" placeholder="Куриная грудка"></label>
+    <div class="row">
+      <label>Калории <input id="food-kcal" type="number" inputmode="numeric" min="0" placeholder="200"></label>
+      <label>Белки <input id="food-p" type="number" inputmode="decimal" min="0" placeholder="30"></label>
+      <label>Жиры <input id="food-f" type="number" inputmode="decimal" min="0" placeholder="5"></label>
+      <label>Углеводы <input id="food-c" type="number" inputmode="decimal" min="0" placeholder="0"></label>
+    </div>
+    <div class="modal-actions">
+      <button id="food-save" type="button" class="btn-primary">Добавить</button>
+      <button id="food-cancel" type="button" class="btn-secondary">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div id="interval-overlay" class="interval-overlay hidden">
+  <div class="int-top">
+    <button type="button" data-action="int-close">←</button>
+    <span class="int-top-title">Интервал</span>
+  </div>
+  <div class="int-main">
+    <div class="int-phase" id="int-phase">ПОДГОТОВКА</div>
+    <div class="int-time" id="int-time">0:05</div>
+    <div class="int-round" id="int-round">Круг 1 / 8</div>
+  </div>
+  <div class="int-controls">
+    <button type="button" data-action="int-toggle" id="int-toggle" class="primary">Пауза</button>
+    <button type="button" data-action="int-reset">Сброс</button>
+  </div>
+</div>
+
+<div id="mini-player" class="mini-player" aria-label="Встроенный плеер">
+  <div class="mp-top">
+    <span id="mp-track-title" class="mp-title">🎵 Выбери треки</span>
+    <div class="mp-actions">
+      <button type="button" id="mp-dock-btn" class="mp-btn" title="Переместить вверх/вниз">↕</button>
+      <button type="button" id="mp-toggle-collapse" class="mp-btn" title="Свернуть/развернуть">—</button>
+    </div>
+  </div>
+  <div class="mp-body">
+    <div class="mp-controls">
+      <button type="button" id="mp-prev" class="mp-btn" title="Назад">⏮</button>
+      <button type="button" id="mp-play" class="mp-btn primary" title="Пауза/Старт">▶ Играть</button>
+      <button type="button" id="mp-next" class="mp-btn" title="Вперёд">⏭</button>
+      <label class="mp-btn mp-file-btn" title="Добавить аудиофайлы">
+        📂
+        <input type="file" id="mp-files" accept="audio/*" multiple hidden>
+      </label>
+    </div>
+    <input type="range" id="mp-seek" class="mp-range" min="0" max="100" value="0" step="1">
+    <div class="mp-sub">Плеер локальных треков поверх экрана тренировки (встроить окно Яндекс.Музыки/Spotify напрямую мешает защита этих сервисов).</div>
+  </div>
+  <audio id="mp-audio" preload="metadata"></audio>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/workout.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
