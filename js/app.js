@@ -59,9 +59,18 @@ function closeMoreMenu() {
   if (menu) menu.classList.add('hidden');
 }
 
+function syncThemeButton() {
+  const btn = document.getElementById('btn-theme-top');
+  if (!btn) return;
+  const isLight = state.settings.theme === 'light';
+  btn.textContent = isLight ? '🌙' : '☀️';
+  btn.title = isLight ? 'Тёмная тема' : 'Светлая тема';
+}
+
 function updateNav(tab) {
   document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelectorAll('.dropdown-item').forEach(b => b.classList.toggle('active-tool', b.dataset.menuTab === tab));
+  syncThemeButton();
 }
 
 function setTab(tab) {
@@ -73,6 +82,7 @@ function setTab(tab) {
 }
 
 function render() {
+  syncThemeButton();
   const el = document.getElementById('view');
   if (!el) return;
   if (ui.workout) return renderWorkout(el);
@@ -117,15 +127,15 @@ function renderProgram(el) {
   html += `<button type="button" class="btn-add-day" data-action="addday">+ Добавить день</button>`;
 
   html += `
-    <div class="card">
+    <div class="card" style="margin-top:18px;">
       <div class="card-title">Стандартные программы</div>
-      <p class="muted" style="font-size:13px;margin:0 0 14px;">Готовые связки дней и упражнений с техникой и схемами — можно загрузить и подстроить под себя.</p>
+      <p class="muted card-lead">Готовые связки дней и упражнений с техникой и схемами — можно загрузить и подстроить под себя.</p>
       ${WORKOUT_PRESETS.map(p => `
         <div class="preset-card">
           <div class="preset-card-title">${esc(p.title)}</div>
           <div class="preset-card-desc">${esc(p.desc)}</div>
           <div class="preset-card-days">${p.days.map(d => esc(d.name)).join(' · ')}</div>
-          <button type="button" class="btn-secondary" style="margin-top:12px;padding:12px;" data-action="apply-preset" data-preset="${esc(p.id)}">Загрузить программу</button>
+          <button type="button" class="btn-secondary preset-btn-load" data-action="apply-preset" data-preset="${esc(p.id)}">Загрузить программу</button>
         </div>`).join('')}
     </div>`;
 
@@ -148,9 +158,9 @@ function renderCalories(el) {
   el.innerHTML = `
     <h2 style="margin:0 0 14px;">Калории</h2>
     <div class="card" style="text-align:center;">
-      <div style="font-size:12px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.8px;">Съедено сегодня</div>
-      <div style="font-size:clamp(40px,12vw,54px);font-weight:800;line-height:1.05;margin:8px 0;color:var(--accent);">${totalKcal}</div>
-      <div style="font-size:15px;color:var(--text-muted);font-weight:600;">из ${target} ккал (${pct}%)</div>
+      <div style="font-size:13px;color:var(--text-muted);font-weight:700;text-transform:uppercase;letter-spacing:0.8px;">Съедено сегодня</div>
+      <div style="font-size:clamp(42px,12vw,54px);font-weight:800;line-height:1.05;margin:8px 0;color:var(--accent);">${totalKcal}</div>
+      <div style="font-size:16px;color:var(--text-muted);font-weight:600;">из ${target} ккал (${pct}%)</div>
       <div class="macro-bar">
         <div class="macro-p" style="width:${Math.min(100,(totalP/targetP)*100)}%"></div>
         <div class="macro-f" style="width:${Math.min(100,(totalF/targetF)*100)}%"></div>
@@ -165,7 +175,7 @@ function renderCalories(el) {
     </div>
     <div class="card">
       <div class="card-title">Дневник питания (${today})</div>
-      ${todayFoods.length === 0 ? '<div class="empty" style="padding:18px;font-size:15px;">Пока ничего не записано</div>' : ''}
+      ${todayFoods.length === 0 ? '<div class="empty" style="padding:18px;font-size:16px;">Пока ничего не записано</div>' : ''}
       ${todayFoods.map((f, i) => `<div class="food-item"><div><div class="food-name">${esc(f.name)}</div><div class="food-macros">Б: ${f.p}г · Ж: ${f.f}г · У: ${f.c}г</div></div><div class="food-right"><div class="food-kcal">${f.kcal} ккал</div><button type="button" class="btn-icon small danger" data-action="del-food" data-idx="${i}">✕</button></div></div>`).join('')}
     </div>
     <div class="card">
@@ -179,7 +189,7 @@ function renderCalories(el) {
         <div class="calc-input calc-span-2"><label>% Жира (опционально)</label><input id="c-bf" type="number" min="0" max="60" step="0.1" value="${state.profile.bf || ''}" placeholder="Например: 15"></div>
       </div>
       <button type="button" class="btn-secondary big" data-action="calc-tdee">Рассчитать норму</button>
-      <div style="text-align:center;margin-top:14px;font-size:15px;color:var(--text-muted);">Базовая норма: <b style="color:var(--text);font-size:19px;">${calculateTDEE()}</b> ккал</div>
+      <div style="text-align:center;margin-top:14px;font-size:16px;color:var(--text-muted);">Базовая норма: <b style="color:var(--text);font-size:20px;">${calculateTDEE()}</b> ккал</div>
     </div>`;
 }
 
@@ -203,7 +213,7 @@ function buildTextProgram() {
 
 function renderTrainer(el) {
   const textProg = buildTextProgram();
-  el.innerHTML = `<h2 style="margin:0 0 14px;">Режим тренера</h2><div class="card"><div class="card-title">Отправить программу</div><p class="muted" style="font-size:14px;margin-top:0;">Отправьте текст клиенту или скопируйте код для загрузки.</p><button type="button" class="btn-secondary big" data-action="trainer-share-text">📝 Поделиться текстом</button><button type="button" class="btn-secondary big" data-action="trainer-copy-code">🔗 Скопировать код</button></div><div class="card"><div class="card-title">Загрузить программу</div><p class="muted" style="font-size:14px;margin-top:0;">Вставьте код программы.</p><textarea id="trainer-import-code" rows="3" placeholder="Вставьте код..." class="trainer-code-box"></textarea><button type="button" class="btn-primary big" data-action="trainer-load-code">Загрузить</button></div><div class="card"><div class="card-title">Предпросмотр</div><pre class="trainer-preview">${esc(textProg)}</pre></div>`;
+  el.innerHTML = `<h2 style="margin:0 0 14px;">Режим тренера</h2><div class="card"><div class="card-title">Отправить программу</div><p class="muted card-lead">Отправьте текст клиенту или скопируйте код для загрузки.</p><button type="button" class="btn-secondary big" data-action="trainer-share-text">📝 Поделиться текстом</button><button type="button" class="btn-secondary big" data-action="trainer-copy-code">🔗 Скопировать код</button></div><div class="card"><div class="card-title">Загрузить программу</div><p class="muted card-lead">Вставьте код программы.</p><textarea id="trainer-import-code" rows="3" placeholder="Вставьте код..." class="trainer-code-box"></textarea><button type="button" class="btn-primary big" data-action="trainer-load-code">Загрузить</button></div><div class="card"><div class="card-title">Предпросмотр</div><pre class="trainer-preview">${esc(textProg)}</pre></div>`;
 }
 
 function renderHistory(el) {
@@ -212,12 +222,12 @@ function renderHistory(el) {
     return;
   }
   const sorted = [...state.history].reverse();
-  el.innerHTML = `<div class="hist-head"><h2 style="margin:0;">История</h2><span class="muted" style="margin-left:auto;font-size:14px;font-weight:600;">${state.history.length} трен.</span></div>${sorted.map(h => `<div class="hist-entry"><div class="hist-head"><div class="hist-date">${esc(h.dayName)}</div><div class="hist-meta">${fmtDate(h.date)} · ${fmtDur(h.duration)}</div></div>${(h.exercises || []).map(ex => `<div class="hist-ex"><b>${esc(ex.name)}</b>: ${(ex.sets || []).map(s => `${s.weight}кг×${s.reps}`).join(', ')}</div>`).join('')}<div style="text-align:right;margin-top:10px;"><button type="button" class="btn-secondary danger" style="padding:8px 14px;font-size:13px;width:auto;" data-action="delhist" data-id="${esc(h.id)}">Удалить</button></div></div>`).join('')}`;
+  el.innerHTML = `<div class="hist-head"><h2 style="margin:0;">История</h2><span class="muted" style="margin-left:auto;font-size:15px;font-weight:600;">${state.history.length} трен.</span></div>${sorted.map(h => `<div class="hist-entry"><div class="hist-head"><div class="hist-date">${esc(h.dayName)}</div><div class="hist-meta">${fmtDate(h.date)} · ${fmtDur(h.duration)}</div></div>${(h.exercises || []).map(ex => `<div class="hist-ex"><b>${esc(ex.name)}</b>: ${(ex.sets || []).map(s => `${s.weight}кг×${s.reps}`).join(', ')}</div>`).join('')}<div style="text-align:right;margin-top:10px;"><button type="button" class="btn-secondary danger" style="padding:8px 16px;font-size:14px;width:auto;" data-action="delhist" data-id="${esc(h.id)}">Удалить</button></div></div>`).join('')}`;
 }
 
 function renderSettings(el) {
   const s = state.settings;
-  el.innerHTML = `<h2 style="margin:0 0 14px;">Настройки</h2><div class="card"><div class="card-title">Интерфейс</div><div class="setting-row"><div class="label">Тёмная тема<div class="sub">Переключить на светлую</div></div><button type="button" class="switch ${s.theme === 'dark' ? 'on' : ''}" data-action="toggle-theme"></button></div></div><div class="card"><div class="card-title">Обратная связь</div><div class="setting-row"><div class="label">Звук таймера</div><button type="button" class="switch ${s.sound ? 'on' : ''}" data-action="toggle-sound"></button></div><div class="setting-row"><div class="label">Вибрация</div><button type="button" class="switch ${s.vibration ? 'on' : ''}" data-action="toggle-vibration"></button></div></div><div class="card"><div class="card-title">Данные</div><button type="button" class="btn-secondary big" data-action="export">📤 Экспорт в JSON</button><button type="button" class="btn-secondary big" data-action="import-trigger">📥 Импорт из JSON</button><input type="file" id="import-file" accept="application/json,.json" hidden></div><div class="card"><div class="card-title" style="color:var(--danger);">Опасная зона</div><button type="button" class="btn-secondary big danger" data-action="clear-history">Очистить историю</button><button type="button" class="btn-secondary big danger" data-action="clear-all">Удалить всё</button></div><p class="muted" style="text-align:center;font-size:13px;margin-top:20px;">Данные хранятся локально на устройстве.</p>`;
+  el.innerHTML = `<h2 style="margin:0 0 14px;">Настройки</h2><div class="card"><div class="card-title">Интерфейс</div><div class="setting-row"><div class="label">Тёмная тема<div class="sub">Также переключается кнопкой вверху экрана</div></div><button type="button" class="switch ${s.theme === 'dark' ? 'on' : ''}" data-action="toggle-theme"></button></div></div><div class="card"><div class="card-title">Обратная связь</div><div class="setting-row"><div class="label">Звук таймера</div><button type="button" class="switch ${s.sound ? 'on' : ''}" data-action="toggle-sound"></button></div><div class="setting-row"><div class="label">Вибрация</div><button type="button" class="switch ${s.vibration ? 'on' : ''}" data-action="toggle-vibration"></button></div></div><div class="card"><div class="card-title">Данные</div><button type="button" class="btn-secondary big" data-action="export">📤 Экспорт в JSON</button><button type="button" class="btn-secondary big" data-action="import-trigger">📥 Импорт из JSON</button><input type="file" id="import-file" accept="application/json,.json" hidden></div><div class="card"><div class="card-title" style="color:var(--danger);">Опасная зона</div><button type="button" class="btn-secondary big danger" data-action="clear-history">Очистить историю</button><button type="button" class="btn-secondary big danger" data-action="clear-all">Удалить всё</button></div><p class="muted" style="text-align:center;font-size:14px;margin-top:20px;">Данные хранятся локально на устройстве.</p>`;
 }
 
 const modal = document.getElementById('modal');
@@ -382,6 +392,15 @@ async function importData(file) {
     alert('Ошибка импорта: ' + e.message);
   }
 }
+
+document.getElementById('btn-theme-top').addEventListener('click', (e) => {
+  e.stopPropagation();
+  closeMoreMenu();
+  state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  save();
+  render();
+});
 
 document.getElementById('btn-more-menu').addEventListener('click', (e) => {
   e.stopPropagation();

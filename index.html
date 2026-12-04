@@ -18,12 +18,13 @@
   <div class="logo">🏋️</div>
   <div class="appbar-titles">
     <div class="app-title">Конструктор</div>
-    <div class="app-sub">Тренировки • Схемы • Программы</div>
+    <div class="app-sub">Тренировки • Схемы</div>
   </div>
   <div class="appbar-actions">
-    <button type="button" id="btn-music-toggle" class="btn-icon" title="Музыка" aria-label="Музыка">🎵</button>
+    <button type="button" id="btn-theme-top" class="btn-icon top-btn" title="Сменить тему" aria-label="Сменить тему">🌓</button>
+    <button type="button" id="btn-music-toggle" class="btn-icon top-btn" title="Музыка" aria-label="Музыка">🎵</button>
     <div class="menu-wrap">
-      <button type="button" id="btn-more-menu" class="btn-icon" title="Ещё" aria-label="Меню">⋮</button>
+      <button type="button" id="btn-more-menu" class="btn-icon top-btn" title="Ещё" aria-label="Меню">⋮</button>
       <div id="more-menu" class="dropdown-menu hidden" role="menu">
         <button type="button" class="dropdown-item" data-menu-tab="history">📊 История</button>
         <button type="button" class="dropdown-item" data-menu-tab="trainer">🤝 Режим тренера</button>
@@ -36,9 +37,11 @@
 <main id="view"></main>
 
 <nav class="bottom-nav" id="nav">
-  <button type="button" data-tab="program" class="active"><span class="ico">📋</span>Программа</button>
-  <button type="button" data-tab="calories"><span class="ico">🥗</span>Калории</button>
-  <button type="button" data-tab="timer"><span class="ico">⏱</span>Таймер</button>
+  <div class="bottom-nav-inner">
+    <button type="button" data-tab="program" class="active"><span class="ico">📋</span><span>Программа</span></button>
+    <button type="button" data-tab="calories"><span class="ico">🥗</span><span>Калории</span></button>
+    <button type="button" data-tab="timer"><span class="ico">⏱</span><span>Таймер</span></button>
+  </div>
 </nav>
 
 <div id="music-sheet" class="music-sheet hidden" aria-label="Музыкальный плеер">
