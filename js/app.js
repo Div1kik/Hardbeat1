@@ -2,6 +2,7 @@
   const info = getExerciseInfo(name);
   const group = info ? info.group : 'Общая';
   const tech = (info && info.technique) || fallbackTechnique || 'Держите корпус под контролем и выполняйте движение плавно без рывков.';
+  const setup = info?.machineSetup || 'Проверьте устойчивую опору и ровное положение корпуса перед первым повторением.';
   const tips = (info && Array.isArray(info.tips) && info.tips.length)
     ? info.tips
     : ['Следите за дыханием: усилие — на выдохе', 'Не гонитесь за весом в ущерб амплитуде'];
@@ -12,6 +13,7 @@
       <div>
         <span class="scheme-badge">Схема • ${esc(group)}</span>
         <div class="scheme-tech">${esc(tech)}</div>
+        <div class="scheme-setup"><b>Настройка / положение:</b> ${esc(setup)}</div>
         <ul class="scheme-tips">
           ${tips.map(t => `<li>${esc(t)}</li>`).join('')}
         </ul>
@@ -19,8 +21,25 @@
     </div>`;
 }
 
+function renderWarmupCooldownBlock(day) {
+  const plan = buildWarmupAndCooldown(day);
+  return `
+    <details class="rz-box">
+      <summary>
+        <span>🔥 Разминка и заминка (${esc(plan.groups.join(', '))})</span>
+        <span class="rz-pill warm">План</span>
+      </summary>
+      <div style="margin-top:10px;">
+        <div style="font-weight:700;color:#ff9f0a;font-size:12px;text-transform:uppercase;">Разминка перед тренировкой</div>
+        <ul class="rz-list">${plan.warmup.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        <div style="font-weight:700;color:var(--success);font-size:12px;text-transform:uppercase;margin-top:10px;">Заминка после тренировки</div>
+        <ul class="rz-list">${plan.cooldown.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      </div>
+    </details>`;
+}
+
 function applyPresetProgram(presetId) {
-  const preset = WORKOUT_PRESETS.find(p => p.id === presetId);
+  const preset = WORKOUT_PRESETS.find(p => p.id === presetId) || WORKOUT_PRESETS[0];
   if (!preset) return;
   if (state.days.length > 0 && !confirm(`Загрузить «${preset.title}»? Текущие дни программы будут заменены.`)) return;
   state.days = preset.days.map(d => ({
@@ -95,11 +114,24 @@ function render() {
 }
 
 function renderProgram(el) {
-  let html = '';
+  const q = QUOTES[ui.quoteIdx % QUOTES.length] || QUOTES[0];
+  const selectedPreset = WORKOUT_PRESETS.find(p => p.id === ui.selectedPresetId) || WORKOUT_PRESETS[0];
+  ui.selectedPresetId = selectedPreset.id;
+
+  let html = `
+    <div class="quote-card">
+      <div class="quote-top">
+        <span class="quote-tag">🔥 Мотивация дня</span>
+        <button type="button" class="quote-btn" data-action="next-quote">Новая цитата</button>
+      </div>
+      <p class="quote-text">«${esc(q.text)}»</p>
+      <div class="quote-author">${esc(q.author)}</div>
+    </div>`;
+
   if (state.days.length === 0) {
-    html = `<div class="empty"><span class="empty-ico">💪</span>Пока пусто.<br>Создайте свой день или выберите готовую программу ниже 👇</div>`;
+    html += `<div class="empty"><span class="empty-ico">💪</span>Пока пусто.<br>Создайте свой день или выберите готовую программу в списке ниже 👇</div>`;
   } else {
-    html = state.days.map(day => `
+    html += state.days.map(day => `
       <section class="day">
         <header class="day-head">
           <input class="day-name" data-day="${esc(day.id)}" value="${esc(day.name)}" placeholder="Название дня">
@@ -108,6 +140,7 @@ function renderProgram(el) {
             <button type="button" class="btn-icon danger" data-action="delday" data-day="${esc(day.id)}" title="Удалить">✕</button>
           </div>
         </header>
+        ${renderWarmupCooldownBlock(day)}
         <div class="exercises">
           ${day.exercises.map(ex => `
             <div class="ex">
@@ -124,19 +157,24 @@ function renderProgram(el) {
         <button type="button" class="btn-add-ex" data-action="addex" data-day="${esc(day.id)}">+ Добавить упражнение</button>
       </section>`).join('');
   }
+
   html += `<button type="button" class="btn-add-day" data-action="addday">+ Добавить день</button>`;
 
   html += `
     <div class="card" style="margin-top:18px;">
-      <div class="card-title">Стандартные программы</div>
-      <p class="muted card-lead">Готовые связки дней и упражнений с техникой и схемами — можно загрузить и подстроить под себя.</p>
-      ${WORKOUT_PRESETS.map(p => `
+      <div class="card-title">Заготовленные тренировки</div>
+      <p class="muted card-lead">Выберите программу из выпадающего списка, посмотрите состав дней и загрузите в конструктор.</p>
+      <div class="preset-picker-box">
+        <select id="preset-dropdown" class="preset-select" aria-label="Выбор готовой программы">
+          ${WORKOUT_PRESETS.map(p => `<option value="${esc(p.id)}" ${p.id === selectedPreset.id ? 'selected' : ''}>${esc(p.title)}</option>`).join('')}
+        </select>
         <div class="preset-card">
-          <div class="preset-card-title">${esc(p.title)}</div>
-          <div class="preset-card-desc">${esc(p.desc)}</div>
-          <div class="preset-card-days">${p.days.map(d => esc(d.name)).join(' · ')}</div>
-          <button type="button" class="btn-secondary preset-btn-load" data-action="apply-preset" data-preset="${esc(p.id)}">Загрузить программу</button>
-        </div>`).join('')}
+          <div class="preset-card-title">${esc(selectedPreset.title)}</div>
+          <div class="preset-card-desc">${esc(selectedPreset.desc)}</div>
+          <div class="preset-card-days">${selectedPreset.days.map(d => esc(d.name)).join(' · ')}</div>
+          <button type="button" class="btn-secondary preset-btn-load" data-action="apply-preset" data-preset="${esc(selectedPreset.id)}">Загрузить выбранную программу</button>
+        </div>
+      </div>
     </div>`;
 
   el.innerHTML = html;
@@ -202,11 +240,13 @@ function buildTextProgram() {
   let textProg = "🏋️ Моя программа тренировок\n\n";
   if (state.days.length === 0) return textProg + "Программа пока пуста.";
   state.days.forEach(d => {
+    const plan = buildWarmupAndCooldown(d);
     textProg += `📅 ${d.name}\n`;
+    textProg += `  🔥 Разминка: ${plan.warmup.join('; ')}\n`;
     d.exercises.forEach(ex => {
       textProg += `  • ${ex.name}: ${ex.sets}×${ex.reps}${ex.weight ? ' (' + ex.weight + 'кг)' : ''}, отдых ${ex.rest}с\n`;
     });
-    textProg += "\n";
+    textProg += `  🌿 Заминка: ${plan.cooldown.join('; ')}\n\n`;
   });
   return textProg;
 }
@@ -295,7 +335,8 @@ function renderPickerList(query) {
   const groups = {};
   LIBRARY.forEach(ex => {
     if (ui.pickerGroup !== 'Все' && ex.group !== ui.pickerGroup) return;
-    if (q && !ex.name.toLowerCase().includes(q) && !ex.group.toLowerCase().includes(q) && !ex.technique.toLowerCase().includes(q)) return;
+    const hay = `${ex.name} ${ex.group} ${ex.technique} ${ex.machineSetup || ''}`.toLowerCase();
+    if (q && !hay.includes(q)) return;
     if (!groups[ex.group]) groups[ex.group] = [];
     groups[ex.group].push(ex);
   });
@@ -304,7 +345,18 @@ function renderPickerList(query) {
     html += `<div class="picker-group-title">${esc(group)}</div>`;
     exs.forEach(ex => {
       const firstTip = (ex.tips && ex.tips[0]) ? `Совет: ${ex.tips[0]}` : '';
-      html += `<div class="picker-item" data-name="${esc(ex.name)}" data-tech="${esc(ex.technique)}"><div class="picker-item-inner"><div class="picker-item-svg">${muscleDiagramSvg(ex.group)}</div><div class="picker-item-body"><div class="picker-item-top">${esc(ex.name)}</div><div class="picker-item-sub">${esc(ex.technique)}</div>${firstTip ? `<div class="picker-item-sub picker-item-tip">${esc(firstTip)}</div>` : ''}</div></div></div>`;
+      html += `
+        <div class="picker-item" data-name="${esc(ex.name)}" data-tech="${esc(ex.technique)}">
+          <div class="picker-item-inner">
+            <div class="picker-item-svg">${muscleDiagramSvg(ex.group)}</div>
+            <div class="picker-item-body">
+              <div class="picker-item-top">${esc(ex.name)}</div>
+              <div class="picker-item-sub">${esc(ex.technique)}</div>
+              ${ex.machineSetup ? `<div class="picker-item-sub"><b>Настройка:</b> ${esc(ex.machineSetup)}</div>` : ''}
+              ${firstTip ? `<div class="picker-item-sub picker-item-tip">${esc(firstTip)}</div>` : ''}
+            </div>
+          </div>
+        </div>`;
     });
   }
   pickerList.innerHTML = html || '<div class="empty">Ничего не найдено</div>';
@@ -437,6 +489,9 @@ document.addEventListener('click', async (e) => {
   const exId = btn.dataset.ex;
 
   switch (a) {
+    case 'next-quote':
+      ui.quoteIdx = (ui.quoteIdx + 1) % QUOTES.length;
+      render(); break;
     case 'addday':
       state.days.push({ id: uid(), name: 'День ' + (state.days.length + 1), exercises: [] });
       save(); render(); break;
@@ -551,6 +606,12 @@ document.addEventListener('click', async (e) => {
 });
 
 document.addEventListener('change', (e) => {
+  const presetSel = e.target.closest('#preset-dropdown');
+  if (presetSel) {
+    ui.selectedPresetId = presetSel.value;
+    render();
+    return;
+  }
   const input = e.target.closest('.day-name');
   if (input) {
     const day = state.days.find(d => d.id === input.dataset.day);
@@ -567,6 +628,9 @@ document.getElementById('modal-save').addEventListener('click', saveExercise);
 document.getElementById('modal-cancel').addEventListener('click', closeModal);
 modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 foodModal.addEventListener('click', (e) => { if (e.target === foodModal) closeFoodModal(); });
+
+ui.quoteIdx = 0;
+ui.selectedPresetId = WORKOUT_PRESETS[0].id;
 
 load();
 try {
