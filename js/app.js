@@ -445,6 +445,15 @@ async function importData(file) {
   }
 }
 
+document.getElementById('btn-home-brand')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const sheet = document.getElementById('music-sheet');
+  const toggleBtn = document.getElementById('btn-music-toggle');
+  if (sheet) sheet.classList.add('hidden');
+  if (toggleBtn) toggleBtn.classList.remove('active-tool');
+  setTab('program');
+});
+
 document.getElementById('btn-theme-top').addEventListener('click', (e) => {
   e.stopPropagation();
   closeMoreMenu();
@@ -648,3 +657,4 @@ try {
   clearWorkoutState();
 }
 render();
+

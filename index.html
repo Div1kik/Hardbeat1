@@ -7,19 +7,32 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Тренер</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏋️</text></svg>">
+<title>HardBeat</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ff7b00'/%3E%3Cstop offset='100%25' stop-color='%23e63900'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230d0f14'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='url(%23g)' stroke-width='2.5'/%3E%3Cpath d='M12 35h9l4-13 6 22 5-15 4 6h13' fill='none' stroke='url(%23g)' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/theme.css">
 <link rel="stylesheet" href="css/components.css">
 </head>
 <body data-theme="dark">
 
 <header class="appbar">
-  <div class="logo">🏋️</div>
-  <div class="appbar-titles">
-    <div class="app-title">Конструктор</div>
-    <div class="app-sub">Тренировки • Схемы</div>
-  </div>
+  <button type="button" id="btn-home-brand" class="brand-btn" title="На главный экран" aria-label="HardBeat — на главный экран">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="34" height="34">
+        <defs>
+          <linearGradient id="hbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ff7b00"/>
+            <stop offset="100%" stop-color="#e63900"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="60" height="60" rx="16" fill="#12151d" stroke="url(#hbGrad)" stroke-width="2.5"/>
+        <path d="M11 35h9l4.2-14 6.3 23 5.2-16 4.1 7H53" fill="none" stroke="url(#hbGrad)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+    <span class="appbar-titles">
+      <span class="app-title">HardBeat</span>
+      <span class="app-sub">Тренировки • Схемы</span>
+    </span>
+  </button>
   <div class="appbar-actions">
     <button type="button" id="btn-theme-top" class="btn-icon top-btn" title="Сменить тему" aria-label="Сменить тему">🌓</button>
     <button type="button" id="btn-music-toggle" class="btn-icon top-btn" title="Музыка" aria-label="Музыка">🎵</button>
