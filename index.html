@@ -16,9 +16,20 @@
 
 <header class="appbar">
   <div class="logo">🏋️</div>
-  <div>
+  <div class="appbar-titles">
     <div class="app-title">Конструктор</div>
     <div class="app-sub">Тренировки • Схемы • Программы</div>
+  </div>
+  <div class="appbar-actions">
+    <button type="button" id="btn-music-toggle" class="btn-icon" title="Музыка" aria-label="Музыка">🎵</button>
+    <div class="menu-wrap">
+      <button type="button" id="btn-more-menu" class="btn-icon" title="Ещё" aria-label="Меню">⋮</button>
+      <div id="more-menu" class="dropdown-menu hidden" role="menu">
+        <button type="button" class="dropdown-item" data-menu-tab="history">📊 История</button>
+        <button type="button" class="dropdown-item" data-menu-tab="trainer">🤝 Режим тренера</button>
+        <button type="button" class="dropdown-item" data-menu-tab="settings">⚙️ Настройки</button>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -28,10 +39,28 @@
   <button type="button" data-tab="program" class="active"><span class="ico">📋</span>Программа</button>
   <button type="button" data-tab="calories"><span class="ico">🥗</span>Калории</button>
   <button type="button" data-tab="timer"><span class="ico">⏱</span>Таймер</button>
-  <button type="button" data-tab="trainer"><span class="ico">🤝</span>Тренер</button>
-  <button type="button" data-tab="history"><span class="ico">📊</span>История</button>
-  <button type="button" data-tab="settings"><span class="ico">⚙️</span>Настройки</button>
 </nav>
+
+<div id="music-sheet" class="music-sheet hidden" aria-label="Музыкальный плеер">
+  <div class="ms-head">
+    <span id="mp-track-title" class="ms-title">🎵 Выбери треки</span>
+    <div class="ms-head-btns">
+      <label class="mp-btn mp-file-btn" title="Добавить аудиофайлы">
+        📂
+        <input type="file" id="mp-files" accept="audio/*" multiple hidden>
+      </label>
+      <button type="button" id="mp-close-btn" class="mp-btn" title="Скрыть плеер">✕</button>
+    </div>
+  </div>
+  <div class="mp-controls">
+    <button type="button" id="mp-prev" class="mp-btn" title="Назад">⏮</button>
+    <button type="button" id="mp-play" class="mp-btn primary" title="Пауза/Старт">▶ Играть</button>
+    <button type="button" id="mp-next" class="mp-btn" title="Вперёд">⏭</button>
+  </div>
+  <input type="range" id="mp-seek" class="mp-range" min="0" max="100" value="0" step="1">
+  <div class="mp-sub">Локальные треки с устройства (встроить окно Яндекс.Музыки или Spotify напрямую мешает защита этих сервисов).</div>
+  <audio id="mp-audio" preload="metadata"></audio>
+</div>
 
 <div id="modal" class="modal hidden">
   <div class="modal-card">
@@ -101,30 +130,6 @@
     <button type="button" data-action="int-toggle" id="int-toggle" class="primary">Пауза</button>
     <button type="button" data-action="int-reset">Сброс</button>
   </div>
-</div>
-
-<div id="mini-player" class="mini-player" aria-label="Встроенный плеер">
-  <div class="mp-top">
-    <span id="mp-track-title" class="mp-title">🎵 Выбери треки</span>
-    <div class="mp-actions">
-      <button type="button" id="mp-dock-btn" class="mp-btn" title="Переместить вверх/вниз">↕</button>
-      <button type="button" id="mp-toggle-collapse" class="mp-btn" title="Свернуть/развернуть">—</button>
-    </div>
-  </div>
-  <div class="mp-body">
-    <div class="mp-controls">
-      <button type="button" id="mp-prev" class="mp-btn" title="Назад">⏮</button>
-      <button type="button" id="mp-play" class="mp-btn primary" title="Пауза/Старт">▶ Играть</button>
-      <button type="button" id="mp-next" class="mp-btn" title="Вперёд">⏭</button>
-      <label class="mp-btn mp-file-btn" title="Добавить аудиофайлы">
-        📂
-        <input type="file" id="mp-files" accept="audio/*" multiple hidden>
-      </label>
-    </div>
-    <input type="range" id="mp-seek" class="mp-range" min="0" max="100" value="0" step="1">
-    <div class="mp-sub">Плеер локальных треков поверх экрана тренировки (встроить окно Яндекс.Музыки/Spotify напрямую мешает защита этих сервисов).</div>
-  </div>
-  <audio id="mp-audio" preload="metadata"></audio>
 </div>
 
 <script src="js/data.js"></script>

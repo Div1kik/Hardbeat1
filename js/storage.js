@@ -41,8 +41,8 @@ async function copyToClipboard(text) {
   }
 }
 
-const LS_KEY = 'gym_builder_v10';
-const ACTIVE_WORKOUT_KEY = 'gym_active_workout_v10';
+const LS_KEY = 'gym_builder_v11';
+const ACTIVE_WORKOUT_KEY = 'gym_active_workout_v11';
 const DEFAULT_STATE = () => ({
   days: [], history: [], foodLog: {},
   profile: { gender: 'male', age: 25, weight: 75, height: 175, activity: 1.375, bf: 0, target: 2200 },

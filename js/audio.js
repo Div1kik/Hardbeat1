@@ -29,22 +29,27 @@ function beep(freq = 880, count = 2, dur = 0.35) {
   }
 }
 
-(function initMiniPlayer() {
+(function initMusicSheet() {
   const audio = document.getElementById('mp-audio');
-  const player = document.getElementById('mini-player');
+  const sheet = document.getElementById('music-sheet');
+  const toggleBtn = document.getElementById('btn-music-toggle');
+  const closeBtn = document.getElementById('mp-close-btn');
   const titleEl = document.getElementById('mp-track-title');
   const playBtn = document.getElementById('mp-play');
   const prevBtn = document.getElementById('mp-prev');
   const nextBtn = document.getElementById('mp-next');
   const filesInput = document.getElementById('mp-files');
   const seekEl = document.getElementById('mp-seek');
-  const dockBtn = document.getElementById('mp-dock-btn');
-  const collapseBtn = document.getElementById('mp-toggle-collapse');
 
-  if (!audio || !player) return;
+  if (!audio || !sheet || !toggleBtn) return;
 
   let playlist = [];
   let currentIdx = -1;
+
+  function setSheetOpen(open) {
+    sheet.classList.toggle('hidden', !open);
+    toggleBtn.classList.toggle('active-tool', open);
+  }
 
   function syncPlayLabel() {
     playBtn.textContent = audio.paused ? '▶ Играть' : '⏸ Пауза';
@@ -58,6 +63,17 @@ function beep(freq = 880, count = 2, dur = 0.35) {
     titleEl.textContent = `🎵 ${item.name}`;
     if (autoplay) audio.play().catch(() => {});
     syncPlayLabel();
+  }
+
+  toggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const menu = document.getElementById('more-menu');
+    if (menu) menu.classList.add('hidden');
+    setSheetOpen(sheet.classList.contains('hidden'));
+  });
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => setSheetOpen(false));
   }
 
   filesInput.addEventListener('change', (e) => {
@@ -90,14 +106,5 @@ function beep(freq = 880, count = 2, dur = 0.35) {
   seekEl.addEventListener('input', () => {
     if (!audio.duration || Number.isNaN(audio.duration)) return;
     audio.currentTime = (Number(seekEl.value) / 100) * audio.duration;
-  });
-
-  dockBtn.addEventListener('click', () => {
-    player.classList.toggle('dock-top');
-  });
-
-  collapseBtn.addEventListener('click', () => {
-    player.classList.toggle('collapsed');
-    collapseBtn.textContent = player.classList.contains('collapsed') ? '+' : '—';
   });
 })();

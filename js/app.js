@@ -41,17 +41,40 @@ function applyPresetProgram(presetId) {
 }
 
 function calculateTDEE() {
-  const p = state.profile; let bmr = 0;
-  if (p.bf > 0 && p.bf < 60) { const lbm = p.weight * (1 - p.bf / 100); bmr = 370 + (21.6 * lbm); }
-  else { if (p.gender === 'male') bmr = 10 * p.weight + 6.25 * p.height - 5 * p.age + 5; else bmr = 10 * p.weight + 6.25 * p.height - 5 * p.age - 161; }
+  const p = state.profile;
+  let bmr = 0;
+  if (p.bf > 0 && p.bf < 60) {
+    const lbm = p.weight * (1 - p.bf / 100);
+    bmr = 370 + (21.6 * lbm);
+  } else if (p.gender === 'male') {
+    bmr = 10 * p.weight + 6.25 * p.height - 5 * p.age + 5;
+  } else {
+    bmr = 10 * p.weight + 6.25 * p.height - 5 * p.age - 161;
+  }
   return Math.round(bmr * p.activity);
 }
 
-function updateNav(tab) { document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab)); }
-function setTab(tab) { ui.tab = tab; if (!ui.workout) document.body.classList.remove('fullscreen'); updateNav(tab); render(); }
+function closeMoreMenu() {
+  const menu = document.getElementById('more-menu');
+  if (menu) menu.classList.add('hidden');
+}
+
+function updateNav(tab) {
+  document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.dropdown-item').forEach(b => b.classList.toggle('active-tool', b.dataset.menuTab === tab));
+}
+
+function setTab(tab) {
+  closeMoreMenu();
+  ui.tab = tab;
+  if (!ui.workout) document.body.classList.remove('fullscreen');
+  updateNav(tab);
+  render();
+}
 
 function render() {
-  const el = document.getElementById('view'); if (!el) return;
+  const el = document.getElementById('view');
+  if (!el) return;
   if (ui.workout) return renderWorkout(el);
   if (ui.tab === 'program') return renderProgram(el);
   if (ui.tab === 'calories') return renderCalories(el);
@@ -110,7 +133,8 @@ function renderProgram(el) {
 }
 
 function renderCalories(el) {
-  const today = todayKey(); const todayFoods = state.foodLog[today] || [];
+  const today = todayKey();
+  const todayFoods = state.foodLog[today] || [];
   const totalKcal = todayFoods.reduce((s, f) => s + (Number(f.kcal) || 0), 0);
   const totalP = todayFoods.reduce((s, f) => s + (Number(f.p) || 0), 0);
   const totalF = todayFoods.reduce((s, f) => s + (Number(f.f) || 0), 0);
@@ -165,18 +189,28 @@ function renderTimer(el) {
 }
 
 function buildTextProgram() {
-  let textProg = "🏋️ Моя программа тренировок\n\n"; if (state.days.length === 0) return textProg + "Программа пока пуста.";
-  state.days.forEach(d => { textProg += `📅 ${d.name}\n`; d.exercises.forEach(ex => { textProg += `  • ${ex.name}: ${ex.sets}×${ex.reps}${ex.weight ? ' (' + ex.weight + 'кг)' : ''}, отдых ${ex.rest}с\n`; }); textProg += "\n"; });
+  let textProg = "🏋️ Моя программа тренировок\n\n";
+  if (state.days.length === 0) return textProg + "Программа пока пуста.";
+  state.days.forEach(d => {
+    textProg += `📅 ${d.name}\n`;
+    d.exercises.forEach(ex => {
+      textProg += `  • ${ex.name}: ${ex.sets}×${ex.reps}${ex.weight ? ' (' + ex.weight + 'кг)' : ''}, отдых ${ex.rest}с\n`;
+    });
+    textProg += "\n";
+  });
   return textProg;
 }
 
 function renderTrainer(el) {
   const textProg = buildTextProgram();
-  el.innerHTML = `<h2 style="margin:0 0 14px;">Тренер</h2><div class="card"><div class="card-title">Отправить программу</div><p class="muted" style="font-size:14px;margin-top:0;">Отправьте текст клиенту или скопируйте код для загрузки.</p><button type="button" class="btn-secondary big" data-action="trainer-share-text">📝 Поделиться текстом</button><button type="button" class="btn-secondary big" data-action="trainer-copy-code">🔗 Скопировать код</button></div><div class="card"><div class="card-title">Загрузить программу</div><p class="muted" style="font-size:14px;margin-top:0;">Вставьте код программы.</p><textarea id="trainer-import-code" rows="3" placeholder="Вставьте код..." class="trainer-code-box"></textarea><button type="button" class="btn-primary big" data-action="trainer-load-code">Загрузить</button></div><div class="card"><div class="card-title">Предпросмотр</div><pre class="trainer-preview">${esc(textProg)}</pre></div>`;
+  el.innerHTML = `<h2 style="margin:0 0 14px;">Режим тренера</h2><div class="card"><div class="card-title">Отправить программу</div><p class="muted" style="font-size:14px;margin-top:0;">Отправьте текст клиенту или скопируйте код для загрузки.</p><button type="button" class="btn-secondary big" data-action="trainer-share-text">📝 Поделиться текстом</button><button type="button" class="btn-secondary big" data-action="trainer-copy-code">🔗 Скопировать код</button></div><div class="card"><div class="card-title">Загрузить программу</div><p class="muted" style="font-size:14px;margin-top:0;">Вставьте код программы.</p><textarea id="trainer-import-code" rows="3" placeholder="Вставьте код..." class="trainer-code-box"></textarea><button type="button" class="btn-primary big" data-action="trainer-load-code">Загрузить</button></div><div class="card"><div class="card-title">Предпросмотр</div><pre class="trainer-preview">${esc(textProg)}</pre></div>`;
 }
 
 function renderHistory(el) {
-  if (state.history.length === 0) { el.innerHTML = `<div class="empty"><span class="empty-ico">📊</span>Пока нет завершённых тренировок.</div>`; return; }
+  if (state.history.length === 0) {
+    el.innerHTML = `<div class="empty"><span class="empty-ico">📊</span>Пока нет завершённых тренировок.</div>`;
+    return;
+  }
   const sorted = [...state.history].reverse();
   el.innerHTML = `<div class="hist-head"><h2 style="margin:0;">История</h2><span class="muted" style="margin-left:auto;font-size:14px;font-weight:600;">${state.history.length} трен.</span></div>${sorted.map(h => `<div class="hist-entry"><div class="hist-head"><div class="hist-date">${esc(h.dayName)}</div><div class="hist-meta">${fmtDate(h.date)} · ${fmtDur(h.duration)}</div></div>${(h.exercises || []).map(ex => `<div class="hist-ex"><b>${esc(ex.name)}</b>: ${(ex.sets || []).map(s => `${s.weight}кг×${s.reps}`).join(', ')}</div>`).join('')}<div style="text-align:right;margin-top:10px;"><button type="button" class="btn-secondary danger" style="padding:8px 14px;font-size:13px;width:auto;" data-action="delhist" data-id="${esc(h.id)}">Удалить</button></div></div>`).join('')}`;
 }
@@ -186,21 +220,66 @@ function renderSettings(el) {
   el.innerHTML = `<h2 style="margin:0 0 14px;">Настройки</h2><div class="card"><div class="card-title">Интерфейс</div><div class="setting-row"><div class="label">Тёмная тема<div class="sub">Переключить на светлую</div></div><button type="button" class="switch ${s.theme === 'dark' ? 'on' : ''}" data-action="toggle-theme"></button></div></div><div class="card"><div class="card-title">Обратная связь</div><div class="setting-row"><div class="label">Звук таймера</div><button type="button" class="switch ${s.sound ? 'on' : ''}" data-action="toggle-sound"></button></div><div class="setting-row"><div class="label">Вибрация</div><button type="button" class="switch ${s.vibration ? 'on' : ''}" data-action="toggle-vibration"></button></div></div><div class="card"><div class="card-title">Данные</div><button type="button" class="btn-secondary big" data-action="export">📤 Экспорт в JSON</button><button type="button" class="btn-secondary big" data-action="import-trigger">📥 Импорт из JSON</button><input type="file" id="import-file" accept="application/json,.json" hidden></div><div class="card"><div class="card-title" style="color:var(--danger);">Опасная зона</div><button type="button" class="btn-secondary big danger" data-action="clear-history">Очистить историю</button><button type="button" class="btn-secondary big danger" data-action="clear-all">Удалить всё</button></div><p class="muted" style="text-align:center;font-size:13px;margin-top:20px;">Данные хранятся локально на устройстве.</p>`;
 }
 
-const modal = document.getElementById('modal'), fName = document.getElementById('f-name'), fSets = document.getElementById('f-sets'), fReps = document.getElementById('f-reps'), fWeight = document.getElementById('f-weight'), fRest = document.getElementById('f-rest'), fTechnique = document.getElementById('f-technique');
-function openExerciseModal(dayId, exId) { ui.editCtx = { dayId, exId }; const day = state.days.find(d => d.id === dayId); if (!day) return; const ex = exId ? day.exercises.find(e => e.id === exId) : null; document.getElementById('modal-title').textContent = ex ? 'Редактировать' : 'Новое упражнение'; fName.value = ex ? ex.name : ''; fSets.value = ex ? ex.sets : 3; fReps.value = ex ? ex.reps : 10; fWeight.value = ex ? ex.weight : 0; fRest.value = ex ? ex.rest : 90; fTechnique.value = ex ? ex.technique : ''; modal.classList.remove('hidden'); }
-function closeModal() { modal.classList.add('hidden'); }
-function saveExercise() {
-  const day = state.days.find(d => d.id === ui.editCtx.dayId); if (!day) { closeModal(); return; }
-  const rawName = fName.value.trim() || 'Упражнение';
-  const rawTech = fTechnique.value.trim() || getExerciseInfo(rawName)?.technique || '';
-  const data = { name: rawName, sets: Math.max(1, parseInt(fSets.value, 10) || 1), reps: Math.max(1, parseInt(fReps.value, 10) || 1), weight: Math.max(0, parseFloat(fWeight.value) || 0), rest: Math.max(0, parseInt(fRest.value, 10) || 0), technique: rawTech };
-  if (ui.editCtx.exId) { const target = day.exercises.find(e => e.id === ui.editCtx.exId); if (target) Object.assign(target, data); }
-  else { day.exercises.push({ id: uid(), ...data }); }
-  save(); closeModal(); render();
+const modal = document.getElementById('modal');
+const fName = document.getElementById('f-name');
+const fSets = document.getElementById('f-sets');
+const fReps = document.getElementById('f-reps');
+const fWeight = document.getElementById('f-weight');
+const fRest = document.getElementById('f-rest');
+const fTechnique = document.getElementById('f-technique');
+
+function openExerciseModal(dayId, exId) {
+  ui.editCtx = { dayId, exId };
+  const day = state.days.find(d => d.id === dayId);
+  if (!day) return;
+  const ex = exId ? day.exercises.find(e => e.id === exId) : null;
+  document.getElementById('modal-title').textContent = ex ? 'Редактировать' : 'Новое упражнение';
+  fName.value = ex ? ex.name : '';
+  fSets.value = ex ? ex.sets : 3;
+  fReps.value = ex ? ex.reps : 10;
+  fWeight.value = ex ? ex.weight : 0;
+  fRest.value = ex ? ex.rest : 90;
+  fTechnique.value = ex ? ex.technique : '';
+  modal.classList.remove('hidden');
 }
 
-const pickerModal = document.getElementById('picker-modal'), pickerSearch = document.getElementById('picker-search'), pickerList = document.getElementById('picker-list'), pickerChips = document.getElementById('picker-chips');
-function renderPickerChips() { pickerChips.innerHTML = PICKER_GROUPS.map(g => `<button type="button" class="chip-btn ${ui.pickerGroup === g ? 'active' : ''}" data-group="${esc(g)}">${esc(g)}</button>`).join(''); }
+function closeModal() {
+  modal.classList.add('hidden');
+}
+
+function saveExercise() {
+  const day = state.days.find(d => d.id === ui.editCtx.dayId);
+  if (!day) { closeModal(); return; }
+  const rawName = fName.value.trim() || 'Упражнение';
+  const rawTech = fTechnique.value.trim() || getExerciseInfo(rawName)?.technique || '';
+  const data = {
+    name: rawName,
+    sets: Math.max(1, parseInt(fSets.value, 10) || 1),
+    reps: Math.max(1, parseInt(fReps.value, 10) || 1),
+    weight: Math.max(0, parseFloat(fWeight.value) || 0),
+    rest: Math.max(0, parseInt(fRest.value, 10) || 0),
+    technique: rawTech,
+  };
+  if (ui.editCtx.exId) {
+    const target = day.exercises.find(e => e.id === ui.editCtx.exId);
+    if (target) Object.assign(target, data);
+  } else {
+    day.exercises.push({ id: uid(), ...data });
+  }
+  save();
+  closeModal();
+  render();
+}
+
+const pickerModal = document.getElementById('picker-modal');
+const pickerSearch = document.getElementById('picker-search');
+const pickerList = document.getElementById('picker-list');
+const pickerChips = document.getElementById('picker-chips');
+
+function renderPickerChips() {
+  pickerChips.innerHTML = PICKER_GROUPS.map(g => `<button type="button" class="chip-btn ${ui.pickerGroup === g ? 'active' : ''}" data-group="${esc(g)}">${esc(g)}</button>`).join('');
+}
+
 function renderPickerList(query) {
   const q = String(query || '').trim().toLowerCase();
   const groups = {};
@@ -220,46 +299,174 @@ function renderPickerList(query) {
   }
   pickerList.innerHTML = html || '<div class="empty">Ничего не найдено</div>';
 }
-function openPicker() { ui.pickerGroup = 'Все'; pickerSearch.value = ''; renderPickerChips(); renderPickerList(''); pickerModal.classList.remove('hidden'); }
+
+function openPicker() {
+  ui.pickerGroup = 'Все';
+  pickerSearch.value = '';
+  renderPickerChips();
+  renderPickerList('');
+  pickerModal.classList.remove('hidden');
+}
+
 document.getElementById('btn-open-picker').addEventListener('click', openPicker);
 document.getElementById('picker-cancel').addEventListener('click', () => pickerModal.classList.add('hidden'));
 pickerModal.addEventListener('click', (e) => { if (e.target === pickerModal) pickerModal.classList.add('hidden'); });
-pickerChips.addEventListener('click', (e) => { const chip = e.target.closest('.chip-btn'); if (!chip) return; ui.pickerGroup = chip.dataset.group; renderPickerChips(); renderPickerList(pickerSearch.value); });
+pickerChips.addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip-btn');
+  if (!chip) return;
+  ui.pickerGroup = chip.dataset.group;
+  renderPickerChips();
+  renderPickerList(pickerSearch.value);
+});
 pickerSearch.addEventListener('input', (e) => renderPickerList(e.target.value));
-pickerList.addEventListener('click', (e) => { const item = e.target.closest('.picker-item'); if (item) { fName.value = item.dataset.name; fTechnique.value = item.dataset.tech; pickerModal.classList.add('hidden'); } });
+pickerList.addEventListener('click', (e) => {
+  const item = e.target.closest('.picker-item');
+  if (item) {
+    fName.value = item.dataset.name;
+    fTechnique.value = item.dataset.tech;
+    pickerModal.classList.add('hidden');
+  }
+});
 
 const foodModal = document.getElementById('food-modal');
-function openFoodModal() { document.getElementById('food-name').value=''; document.getElementById('food-kcal').value=''; document.getElementById('food-p').value=''; document.getElementById('food-f').value=''; document.getElementById('food-c').value=''; foodModal.classList.remove('hidden'); }
-function closeFoodModal() { foodModal.classList.add('hidden'); }
+function openFoodModal() {
+  document.getElementById('food-name').value = '';
+  document.getElementById('food-kcal').value = '';
+  document.getElementById('food-p').value = '';
+  document.getElementById('food-f').value = '';
+  document.getElementById('food-c').value = '';
+  foodModal.classList.remove('hidden');
+}
+function closeFoodModal() {
+  foodModal.classList.add('hidden');
+}
 document.getElementById('food-cancel').addEventListener('click', closeFoodModal);
-document.getElementById('food-save').addEventListener('click', () => { const name = document.getElementById('food-name').value.trim() || 'Еда'; const kcal = parseFloat(document.getElementById('food-kcal').value) || 0; const p = parseFloat(document.getElementById('food-p').value) || 0; const f = parseFloat(document.getElementById('food-f').value) || 0; const c = parseFloat(document.getElementById('food-c').value) || 0; const today = todayKey(); if (!state.foodLog[today]) state.foodLog[today] = []; state.foodLog[today].push({ id: uid(), name, kcal, p, f, c }); save(); closeFoodModal(); render(); });
+document.getElementById('food-save').addEventListener('click', () => {
+  const name = document.getElementById('food-name').value.trim() || 'Еда';
+  const kcal = parseFloat(document.getElementById('food-kcal').value) || 0;
+  const p = parseFloat(document.getElementById('food-p').value) || 0;
+  const f = parseFloat(document.getElementById('food-f').value) || 0;
+  const c = parseFloat(document.getElementById('food-c').value) || 0;
+  const today = todayKey();
+  if (!state.foodLog[today]) state.foodLog[today] = [];
+  state.foodLog[today].push({ id: uid(), name, kcal, p, f, c });
+  save();
+  closeFoodModal();
+  render();
+});
 
-function exportData() { const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `gym-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
-async function importData(file) { try { const text = await file.text(); const parsed = JSON.parse(text); if (!parsed || typeof parsed !== 'object' || (!Array.isArray(parsed.days) && !Array.isArray(parsed.history))) throw new Error('Файл не похож на резервную копию'); if (!confirm('Заменить текущие данные импортированными?')) return; state = normalizeImportedState(parsed); save(); applyTheme(); render(); alert('Импорт выполнен ✓'); } catch (e) { alert('Ошибка импорта: ' + e.message); } }
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `gym-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function importData(file) {
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed !== 'object' || (!Array.isArray(parsed.days) && !Array.isArray(parsed.history))) {
+      throw new Error('Файл не похож на резервную копию');
+    }
+    if (!confirm('Заменить текущие данные импортированными?')) return;
+    state = normalizeImportedState(parsed);
+    save();
+    applyTheme();
+    render();
+    alert('Импорт выполнен ✓');
+  } catch (e) {
+    alert('Ошибка импорта: ' + e.message);
+  }
+}
+
+document.getElementById('btn-more-menu').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const menu = document.getElementById('more-menu');
+  const sheet = document.getElementById('music-sheet');
+  const toggleBtn = document.getElementById('btn-music-toggle');
+  if (sheet) sheet.classList.add('hidden');
+  if (toggleBtn) toggleBtn.classList.remove('active-tool');
+  if (menu) menu.classList.toggle('hidden');
+});
 
 document.addEventListener('click', async (e) => {
-  const navBtn = e.target.closest('.bottom-nav button'); if (navBtn) { setTab(navBtn.dataset.tab); return; }
-  const btn = e.target.closest('[data-action]'); if (!btn) return;
-  const a = btn.dataset.action, dayId = btn.dataset.day, exId = btn.dataset.ex;
+  const menuItem = e.target.closest('.dropdown-item');
+  if (menuItem) {
+    setTab(menuItem.dataset.menuTab);
+    return;
+  }
+
+  const menu = document.getElementById('more-menu');
+  if (menu && !menu.classList.contains('hidden') && !e.target.closest('.menu-wrap')) {
+    menu.classList.add('hidden');
+  }
+
+  const navBtn = e.target.closest('.bottom-nav button');
+  if (navBtn) {
+    setTab(navBtn.dataset.tab);
+    return;
+  }
+
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  const a = btn.dataset.action;
+  const dayId = btn.dataset.day;
+  const exId = btn.dataset.ex;
+
   switch (a) {
-    case 'addday': state.days.push({ id: uid(), name: 'День ' + (state.days.length + 1), exercises: [] }); save(); render(); break;
-    case 'apply-preset': applyPresetProgram(btn.dataset.preset); break;
-    case 'delday': if (confirm('Удалить день?')) { state.days = state.days.filter(d => d.id !== dayId); save(); render(); } break;
+    case 'addday':
+      state.days.push({ id: uid(), name: 'День ' + (state.days.length + 1), exercises: [] });
+      save(); render(); break;
+    case 'apply-preset':
+      applyPresetProgram(btn.dataset.preset); break;
+    case 'delday':
+      if (confirm('Удалить день?')) {
+        state.days = state.days.filter(d => d.id !== dayId);
+        save(); render();
+      } break;
     case 'addex': openExerciseModal(dayId, null); break;
     case 'editex': openExerciseModal(dayId, exId); break;
-    case 'delex': { const day = state.days.find(d => d.id === dayId); if (day && confirm('Удалить упражнение?')) { day.exercises = day.exercises.filter(x => x.id !== exId); save(); render(); } break; }
-    case 'start': case 'restart': startWorkout(dayId); break;
-    case 'go-program': if (ui.workout?.phase === 'done' || confirm('Выйти из тренировки?')) { stopRestTimer(); ui.workout = null; setTab('program'); } break;
+    case 'delex': {
+      const day = state.days.find(d => d.id === dayId);
+      if (day && confirm('Удалить упражнение?')) {
+        day.exercises = day.exercises.filter(x => x.id !== exId);
+        save(); render();
+      } break;
+    }
+    case 'start':
+    case 'restart':
+      startWorkout(dayId); break;
+    case 'go-program':
+      if (ui.workout?.phase === 'done' || confirm('Выйти из тренировки?')) {
+        stopRestTimer();
+        ui.workout = null;
+        setTab('program');
+      } break;
     case 'complete-set': completeSet(); break;
     case 'skip-rest': finishRest(true); break;
     case 'adjust': adjustRest(parseInt(btn.dataset.delta, 10)); break;
     case 'preset': applyPreset(btn.dataset.w, btn.dataset.r, btn.dataset.n); break;
     case 'int-start': startInterval(); break;
-    case 'int-close': case 'int-reset': closeInterval(); break;
+    case 'int-close':
+    case 'int-reset': closeInterval(); break;
     case 'int-toggle': toggleInterval(); break;
-    case 'delhist': if (confirm('Удалить запись?')) { state.history = state.history.filter(h => h.id !== btn.dataset.id); save(); render(); } break;
+    case 'delhist':
+      if (confirm('Удалить запись?')) {
+        state.history = state.history.filter(h => h.id !== btn.dataset.id);
+        save(); render();
+      } break;
     case 'add-food': openFoodModal(); break;
-    case 'del-food': { const today = todayKey(); if (state.foodLog[today]) { state.foodLog[today].splice(parseInt(btn.dataset.idx, 10), 1); save(); render(); } break; }
+    case 'del-food': {
+      const today = todayKey();
+      if (state.foodLog[today]) {
+        state.foodLog[today].splice(parseInt(btn.dataset.idx, 10), 1);
+        save(); render();
+      } break;
+    }
     case 'calc-tdee': {
       state.profile.gender = document.getElementById('c-gender').value;
       state.profile.age = parseInt(document.getElementById('c-age').value, 10) || 25;
@@ -267,35 +474,94 @@ document.addEventListener('click', async (e) => {
       state.profile.height = parseInt(document.getElementById('c-height').value, 10) || 175;
       state.profile.activity = parseFloat(document.getElementById('c-activity').value) || 1.375;
       state.profile.bf = parseFloat(document.getElementById('c-bf').value) || 0;
-      state.profile.target = calculateTDEE(); save(); render(); alert('Норма пересчитана: ' + state.profile.target + ' ккал');
+      state.profile.target = calculateTDEE();
+      save(); render();
+      alert('Норма пересчитана: ' + state.profile.target + ' ккал');
       break;
     }
-    case 'toggle-theme': state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark'; applyTheme(); save(); render(); break;
-    case 'toggle-sound': state.settings.sound = !state.settings.sound; save(); render(); break;
-    case 'toggle-vibration': state.settings.vibration = !state.settings.vibration; if (state.settings.vibration && navigator.vibrate) { try { navigator.vibrate(100); } catch (_) {} } save(); render(); break;
+    case 'toggle-theme':
+      state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(); save(); render(); break;
+    case 'toggle-sound':
+      state.settings.sound = !state.settings.sound; save(); render(); break;
+    case 'toggle-vibration':
+      state.settings.vibration = !state.settings.vibration;
+      if (state.settings.vibration && navigator.vibrate) {
+        try { navigator.vibrate(100); } catch (_) {}
+      }
+      save(); render(); break;
     case 'export': exportData(); break;
     case 'import-trigger': document.getElementById('import-file')?.click(); break;
-    case 'clear-history': if (confirm('Удалить историю тренировок?')) { state.history = []; save(); render(); } break;
-    case 'clear-all': if (confirm('Удалить ВСЁ?')) { state = DEFAULT_STATE(); applyTheme(); save(); clearWorkoutState(); render(); } break;
-    case 'trainer-share-text': { const text = buildTextProgram(); if (navigator.share) { try { await navigator.share({ title: 'Программа', text }); break; } catch (err) { if (err?.name === 'AbortError') break; } } const copied = await copyToClipboard(text); alert(copied ? 'Скопировано!' : 'Ошибка.'); break; }
-    case 'trainer-copy-code': { try { const b64 = toBase64Utf8(JSON.stringify(state.days)); const copied = await copyToClipboard(b64); alert(copied ? 'Код скопирован!' : 'Ошибка.'); } catch (e) { alert('Ошибка'); } break; }
-    case 'trainer-load-code': { const code = (document.getElementById('trainer-import-code')?.value || '').trim(); if (!code) { alert('Вставьте код!'); break; } try { const parsedDays = JSON.parse(fromBase64Utf8(code)); if (!Array.isArray(parsedDays)) throw new Error('Неверный формат'); if (confirm('Заменить программу?')) { state = normalizeImportedState({ ...state, days: parsedDays }); save(); render(); alert('Загружено!'); } } catch (e) { alert('Неверный код.'); } break; }
+    case 'clear-history':
+      if (confirm('Удалить историю тренировок?')) { state.history = []; save(); render(); } break;
+    case 'clear-all':
+      if (confirm('Удалить ВСЁ?')) { state = DEFAULT_STATE(); applyTheme(); save(); clearWorkoutState(); render(); } break;
+    case 'trainer-share-text': {
+      const text = buildTextProgram();
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Программа', text }); break; }
+        catch (err) { if (err?.name === 'AbortError') break; }
+      }
+      const copied = await copyToClipboard(text);
+      alert(copied ? 'Скопировано!' : 'Ошибка.');
+      break;
+    }
+    case 'trainer-copy-code': {
+      try {
+        const b64 = toBase64Utf8(JSON.stringify(state.days));
+        const copied = await copyToClipboard(b64);
+        alert(copied ? 'Код скопирован!' : 'Ошибка.');
+      } catch (e) { alert('Ошибка'); }
+      break;
+    }
+    case 'trainer-load-code': {
+      const code = (document.getElementById('trainer-import-code')?.value || '').trim();
+      if (!code) { alert('Вставьте код!'); break; }
+      try {
+        const parsedDays = JSON.parse(fromBase64Utf8(code));
+        if (!Array.isArray(parsedDays)) throw new Error('Неверный формат');
+        if (confirm('Заменить программу?')) {
+          state = normalizeImportedState({ ...state, days: parsedDays });
+          save(); render();
+          alert('Загружено!');
+        }
+      } catch (e) { alert('Неверный код.'); }
+      break;
+    }
   }
 });
 
 document.addEventListener('change', (e) => {
-  const input = e.target.closest('.day-name'); if (input) { const day = state.days.find(d => d.id === input.dataset.day); if (day) { day.name = input.value.trim() || 'Без названия'; save(); } return; }
-  if (e.target.id === 'import-file' && e.target.files && e.target.files[0]) { importData(e.target.files[0]); e.target.value = ''; }
+  const input = e.target.closest('.day-name');
+  if (input) {
+    const day = state.days.find(d => d.id === input.dataset.day);
+    if (day) { day.name = input.value.trim() || 'Без названия'; save(); }
+    return;
+  }
+  if (e.target.id === 'import-file' && e.target.files && e.target.files[0]) {
+    importData(e.target.files[0]);
+    e.target.value = '';
+  }
 });
 
-document.getElementById('modal-save').addEventListener('click', saveExercise); document.getElementById('modal-cancel').addEventListener('click', closeModal); modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); }); foodModal.addEventListener('click', (e) => { if (e.target === foodModal) closeFoodModal(); });
+document.getElementById('modal-save').addEventListener('click', saveExercise);
+document.getElementById('modal-cancel').addEventListener('click', closeModal);
+modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+foodModal.addEventListener('click', (e) => { if (e.target === foodModal) closeFoodModal(); });
 
 load();
 try {
   const savedWorkout = localStorage.getItem(ACTIVE_WORKOUT_KEY);
   if (savedWorkout) {
     const parsedWorkout = JSON.parse(savedWorkout);
-    if (parsedWorkout && typeof parsedWorkout === 'object' && parsedWorkout.phase !== 'done') { ui.workout = parsedWorkout; document.body.classList.add('fullscreen'); } else { clearWorkoutState(); }
+    if (parsedWorkout && typeof parsedWorkout === 'object' && parsedWorkout.phase !== 'done') {
+      ui.workout = parsedWorkout;
+      document.body.classList.add('fullscreen');
+    } else {
+      clearWorkoutState();
+    }
   }
-} catch (e) { clearWorkoutState(); }
+} catch (e) {
+  clearWorkoutState();
+}
 render();
