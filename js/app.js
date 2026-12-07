@@ -73,6 +73,33 @@ function calculateTDEE() {
   return Math.round(bmr * p.activity);
 }
 
+function estimateBodyFat(gender, height, measurements) {
+  const { neck, waist, hips } = measurements;
+  if (!(height > 0 && neck > 0 && waist > neck)) return null;
+  if (gender === 'female' && !(hips > 0 && waist + hips > neck)) return null;
+  const inches = value => value / 2.54;
+  const circumference = inches(gender === 'female' ? waist + hips - neck : waist - neck);
+  const heightInches = inches(height);
+  const estimate = gender === 'female'
+    ? 163.205 * Math.log10(circumference) - 97.684 * Math.log10(heightInches) - 78.387
+    : 86.010 * Math.log10(circumference) - 70.041 * Math.log10(heightInches) + 36.76;
+  return Number.isFinite(estimate) && estimate >= 2 && estimate <= 70 ? Math.round(estimate * 10) / 10 : null;
+}
+
+function readCalculatorInputs() {
+  const profile = state.profile;
+  profile.gender = document.getElementById('c-gender').value;
+  profile.age = Math.max(10, Math.min(99, parseInt(document.getElementById('c-age').value, 10) || 25));
+  profile.weight = Math.max(30, Math.min(250, parseFloat(document.getElementById('c-weight').value) || 75));
+  profile.height = Math.max(100, Math.min(250, parseInt(document.getElementById('c-height').value, 10) || 175));
+  profile.activity = parseFloat(document.getElementById('c-activity').value) || 1.375;
+  profile.measurements = {
+    neck: Math.max(0, parseFloat(document.getElementById('c-neck').value) || 0),
+    waist: Math.max(0, parseFloat(document.getElementById('c-waist').value) || 0),
+    hips: Math.max(0, parseFloat(document.getElementById('c-hips').value) || 0),
+  };
+}
+
 function closeMoreMenu() {
   const menu = document.getElementById('more-menu');
   if (menu) menu.classList.add('hidden');
@@ -147,6 +174,7 @@ function renderProgram(el) {
               <div class="ex-main">
                 <div class="ex-name">${esc(ex.name)}</div>
                 <div class="ex-meta">${ex.sets}×${ex.reps}${ex.weight ? ' · ' + ex.weight + ' кг' : ''} · отдых ${ex.rest}с</div>
+                  <button type="button" class="picker-item-svg movement-preview-trigger" data-preview-name="${esc(ex.name)}" data-preview-group="${esc(getExerciseGroup(ex.name))}" aria-label="Увеличить схему: ${esc(ex.name)}">${exerciseMovementSvg(ex.name, getExerciseGroup(ex.name), true)}</button>
               </div>
               <div class="ex-btns">
                 <button type="button" class="btn-icon small" data-action="editex" data-day="${esc(day.id)}" data-ex="${esc(ex.id)}" title="Редактировать">✎</button>
@@ -182,7 +210,7 @@ function renderProgram(el) {
 
 function renderCalories(el) {
   const today = todayKey();
-  const todayFoods = state.foodLog[today] || [];
+  const todayFoods = Array.isArray(state.foodLog[today]) ? state.foodLog[today] : [];
   const totalKcal = todayFoods.reduce((s, f) => s + (Number(f.kcal) || 0), 0);
   const totalP = todayFoods.reduce((s, f) => s + (Number(f.p) || 0), 0);
   const totalF = todayFoods.reduce((s, f) => s + (Number(f.f) || 0), 0);
@@ -217,17 +245,21 @@ function renderCalories(el) {
       ${todayFoods.map((f, i) => `<div class="food-item"><div><div class="food-name">${esc(f.name)}</div><div class="food-macros">Б: ${f.p}г · Ж: ${f.f}г · У: ${f.c}г</div></div><div class="food-right"><div class="food-kcal">${f.kcal} ккал</div><button type="button" class="btn-icon small danger" data-action="del-food" data-idx="${i}">✕</button></div></div>`).join('')}
     </div>
     <div class="card">
-      <div class="card-title">Калькулятор нормы (TDEE)</div>
+      <div class="card-title">Профиль и расход энергии</div>
       <div class="calc-grid">
         <div class="calc-input"><label>Пол</label><select id="c-gender"><option value="male" ${state.profile.gender === 'male' ? 'selected' : ''}>Мужской</option><option value="female" ${state.profile.gender === 'female' ? 'selected' : ''}>Женский</option></select></div>
         <div class="calc-input"><label>Возраст</label><input id="c-age" type="number" min="10" max="99" value="${state.profile.age}"></div>
         <div class="calc-input"><label>Вес, кг</label><input id="c-weight" type="number" min="30" max="250" step="0.1" value="${state.profile.weight}"></div>
         <div class="calc-input"><label>Рост, см</label><input id="c-height" type="number" min="100" max="250" value="${state.profile.height}"></div>
         <div class="calc-input calc-span-2"><label>Активность</label><select id="c-activity"><option value="1.2" ${state.profile.activity == 1.2 ? 'selected' : ''}>Сидячий образ жизни</option><option value="1.375" ${state.profile.activity == 1.375 ? 'selected' : ''}>Лёгкая (1–3 трен./нед)</option><option value="1.55" ${state.profile.activity == 1.55 ? 'selected' : ''}>Средняя (3–5 трен./нед)</option><option value="1.725" ${state.profile.activity == 1.725 ? 'selected' : ''}>Высокая (6–7 трен./нед)</option></select></div>
-        <div class="calc-input calc-span-2"><label>% Жира (опционально)</label><input id="c-bf" type="number" min="0" max="60" step="0.1" value="${state.profile.bf || ''}" placeholder="Например: 15"></div>
+        <div class="calc-input"><label>Шея, см</label><input id="c-neck" type="number" min="20" max="80" step="0.1" value="${state.profile.measurements.neck || ''}" placeholder="Например: 38"></div>
+        <div class="calc-input"><label>Талия, см</label><input id="c-waist" type="number" min="40" max="200" step="0.1" value="${state.profile.measurements.waist || ''}" placeholder="На уровне пупка"></div>
+        <div class="calc-input calc-span-2"><label>Бёдра, см (для женщин)</label><input id="c-hips" type="number" min="50" max="200" step="0.1" value="${state.profile.measurements.hips || ''}" placeholder="Самая широкая часть"></div>
       </div>
-      <button type="button" class="btn-secondary big" data-action="calc-tdee">Рассчитать норму</button>
-      <div style="text-align:center;margin-top:14px;font-size:16px;color:var(--text-muted);">Базовая норма: <b style="color:var(--text);font-size:20px;">${calculateTDEE()}</b> ккал</div>
+      <p class="calc-note">Процент жира оценивается по формуле ВМС США и замерам окружностей. Это ориентир, а не медицинское измерение.</p>
+      <button type="button" class="btn-secondary big" data-action="calc-body-fat">Рассчитать жир и норму</button>
+      <button type="button" class="btn-secondary big" data-action="calc-tdee">Сохранить профиль и пересчитать норму</button>
+      <div class="calc-result">${state.profile.bf > 0 ? `Оценка жира: <b>${state.profile.bf}%</b><br>` : ''}Суточная норма: <b>${calculateTDEE()} ккал</b></div>
     </div>`;
 }
 
@@ -262,7 +294,7 @@ function renderHistory(el) {
     return;
   }
   const sorted = [...state.history].reverse();
-  el.innerHTML = `<div class="hist-head"><h2 style="margin:0;">История</h2><span class="muted" style="margin-left:auto;font-size:15px;font-weight:600;">${state.history.length} трен.</span></div>${sorted.map(h => `<div class="hist-entry"><div class="hist-head"><div class="hist-date">${esc(h.dayName)}</div><div class="hist-meta">${fmtDate(h.date)} · ${fmtDur(h.duration)}</div></div>${(h.exercises || []).map(ex => `<div class="hist-ex"><b>${esc(ex.name)}</b>: ${(ex.sets || []).map(s => `${s.weight}кг×${s.reps}`).join(', ')}</div>`).join('')}<div style="text-align:right;margin-top:10px;"><button type="button" class="btn-secondary danger" style="padding:8px 16px;font-size:14px;width:auto;" data-action="delhist" data-id="${esc(h.id)}">Удалить</button></div></div>`).join('')}`;
+  el.innerHTML = `<div class="hist-head"><h2 style="margin:0;">История</h2><span class="muted" style="margin-left:auto;font-size:15px;font-weight:600;">${state.history.length} трен.</span></div>${sorted.map(h => `<div class="hist-entry"><div class="hist-head"><div class="hist-date">${esc(h.dayName)}</div><div class="hist-meta">${fmtDate(h.date)} · ${fmtDur(h.duration)}</div></div>${(h.exercises || []).map(ex => `<div class="hist-ex"><b>${esc(ex.name)}</b>: ${(ex.sets || []).map(s => `${esc(s.weight)}кг×${esc(s.reps)}`).join(', ')}</div>`).join('')}<div style="text-align:right;margin-top:10px;"><button type="button" class="btn-secondary danger" style="padding:8px 16px;font-size:14px;width:auto;" data-action="delhist" data-id="${esc(h.id)}">Удалить</button></div></div>`).join('')}`;
 }
 
 function renderSettings(el) {
@@ -325,6 +357,32 @@ const pickerModal = document.getElementById('picker-modal');
 const pickerSearch = document.getElementById('picker-search');
 const pickerList = document.getElementById('picker-list');
 const pickerChips = document.getElementById('picker-chips');
+const movementPreviewModal = document.getElementById('movement-preview-modal');
+const movementPreviewVisual = document.getElementById('movement-preview-visual');
+
+function openMovementPreview(name, group) {
+  document.getElementById('movement-preview-title').textContent = name;
+  document.getElementById('movement-preview-group').textContent = group;
+  movementPreviewVisual.innerHTML = exerciseMovementSvg(name, group);
+  movementPreviewModal.classList.remove('hidden');
+  document.getElementById('movement-preview-close').focus();
+}
+
+function closeMovementPreview() {
+  movementPreviewModal.classList.add('hidden');
+}
+
+document.getElementById('movement-preview-close').addEventListener('click', closeMovementPreview);
+movementPreviewModal.addEventListener('click', event => {
+  if (event.target === movementPreviewModal) closeMovementPreview();
+});
+document.addEventListener('error', event => {
+  if (!event.target.matches('.exercise-media-frame')) return;
+  event.target.closest('.movement-guide-media')?.classList.add('media-failed');
+}, true);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !movementPreviewModal.classList.contains('hidden')) closeMovementPreview();
+});
 
 function renderPickerChips() {
   pickerChips.innerHTML = PICKER_GROUPS.map(g => `<button type="button" class="chip-btn ${ui.pickerGroup === g ? 'active' : ''}" data-group="${esc(g)}">${esc(g)}</button>`).join('');
@@ -348,7 +406,7 @@ function renderPickerList(query) {
       html += `
         <div class="picker-item" data-name="${esc(ex.name)}" data-tech="${esc(ex.technique)}">
           <div class="picker-item-inner">
-            <div class="picker-item-svg">${muscleDiagramSvg(ex.group)}</div>
+            <button type="button" class="picker-item-svg movement-preview-trigger" data-preview-name="${esc(ex.name)}" data-preview-group="${esc(ex.group)}" aria-label="Увеличить схему: ${esc(ex.name)}">${exerciseMovementSvg(ex.name, ex.group, true)}</button>
             <div class="picker-item-body">
               <div class="picker-item-top">${esc(ex.name)}</div>
               <div class="picker-item-sub">${esc(ex.technique)}</div>
@@ -382,6 +440,12 @@ pickerChips.addEventListener('click', (e) => {
 });
 pickerSearch.addEventListener('input', (e) => renderPickerList(e.target.value));
 pickerList.addEventListener('click', (e) => {
+  const preview = e.target.closest('.movement-preview-trigger');
+  if (preview) {
+    e.stopPropagation();
+    openMovementPreview(preview.dataset.previewName, preview.dataset.previewGroup);
+    return;
+  }
   const item = e.target.closest('.picker-item');
   if (item) {
     fName.value = item.dataset.name;
@@ -474,6 +538,11 @@ document.getElementById('btn-more-menu').addEventListener('click', (e) => {
 });
 
 document.addEventListener('click', async (e) => {
+  const movementTrigger = e.target.closest('.movement-preview-trigger');
+  if (movementTrigger && !movementTrigger.closest('#picker-list')) {
+    openMovementPreview(movementTrigger.dataset.previewName, movementTrigger.dataset.previewGroup);
+    return;
+  }
   const menuItem = e.target.closest('.dropdown-item');
   if (menuItem) {
     setTab(menuItem.dataset.menuTab);
@@ -534,8 +603,8 @@ document.addEventListener('click', async (e) => {
     case 'adjust': adjustRest(parseInt(btn.dataset.delta, 10)); break;
     case 'preset': applyPreset(btn.dataset.w, btn.dataset.r, btn.dataset.n); break;
     case 'int-start': startInterval(); break;
-    case 'int-close':
-    case 'int-reset': closeInterval(); break;
+    case 'int-close': closeInterval(); break;
+    case 'int-reset': resetInterval(); break;
     case 'int-toggle': toggleInterval(); break;
     case 'delhist':
       if (confirm('Удалить запись?')) {
@@ -551,15 +620,23 @@ document.addEventListener('click', async (e) => {
       } break;
     }
     case 'calc-tdee': {
-      state.profile.gender = document.getElementById('c-gender').value;
-      state.profile.age = parseInt(document.getElementById('c-age').value, 10) || 25;
-      state.profile.weight = parseFloat(document.getElementById('c-weight').value) || 75;
-      state.profile.height = parseInt(document.getElementById('c-height').value, 10) || 175;
-      state.profile.activity = parseFloat(document.getElementById('c-activity').value) || 1.375;
-      state.profile.bf = parseFloat(document.getElementById('c-bf').value) || 0;
+      readCalculatorInputs();
       state.profile.target = calculateTDEE();
       save(); render();
       alert('Норма пересчитана: ' + state.profile.target + ' ккал');
+      break;
+    }
+    case 'calc-body-fat': {
+      readCalculatorInputs();
+      const estimate = estimateBodyFat(state.profile.gender, state.profile.height, state.profile.measurements);
+      if (estimate === null) {
+        alert('Проверьте замеры: нужны корректные значения шеи и талии, а для женщин также бёдер.');
+        break;
+      }
+      state.profile.bf = estimate;
+      state.profile.target = calculateTDEE();
+      save(); render();
+      alert(`Оценка процента жира: ${estimate}%. Суточная норма: ${state.profile.target} ккал.`);
       break;
     }
     case 'toggle-theme':
@@ -641,13 +718,41 @@ foodModal.addEventListener('click', (e) => { if (e.target === foodModal) closeFo
 ui.quoteIdx = 0;
 ui.selectedPresetId = WORKOUT_PRESETS[0].id;
 
+function restoreWorkout(parsed) {
+  if (!parsed || typeof parsed !== 'object' || parsed.phase === 'done') return null;
+  const day = state.days.find(item => item.id === parsed.dayId);
+  if (!day || !day.exercises.length || !Number.isInteger(parsed.exIndex) || parsed.exIndex < 0 || parsed.exIndex >= day.exercises.length) return null;
+  const exercise = day.exercises[parsed.exIndex];
+  if (!Number.isInteger(parsed.setIndex) || parsed.setIndex < 0 || parsed.setIndex >= exercise.sets) return null;
+  const logs = {};
+  day.exercises.forEach(item => {
+    const savedSets = parsed.logs && Array.isArray(parsed.logs[item.id]) ? parsed.logs[item.id] : [];
+    logs[item.id] = savedSets.slice(0, item.sets).map(set => set && typeof set === 'object' ? {
+      weight: Math.max(0, Number(set.weight) || 0),
+      reps: Math.max(0, Number(set.reps) || 0),
+    } : null);
+  });
+  const phase = parsed.phase === 'rest' ? 'rest' : 'work';
+  const restEndTime = Number(parsed.restEndTime) || 0;
+  const restActive = phase === 'rest' && restEndTime > Date.now();
+  return {
+    dayId: day.id,
+    dayName: day.name,
+    startTime: Number.isFinite(Number(parsed.startTime)) ? Number(parsed.startTime) : Date.now(),
+    exIndex: parsed.exIndex,
+    setIndex: parsed.setIndex,
+    phase: restActive ? 'rest' : 'work',
+    restEndTime: restActive ? restEndTime : 0,
+    logs,
+  };
+}
+
 load();
 try {
   const savedWorkout = localStorage.getItem(ACTIVE_WORKOUT_KEY);
   if (savedWorkout) {
-    const parsedWorkout = JSON.parse(savedWorkout);
-    if (parsedWorkout && typeof parsedWorkout === 'object' && parsedWorkout.phase !== 'done') {
-      ui.workout = parsedWorkout;
+    ui.workout = restoreWorkout(JSON.parse(savedWorkout));
+    if (ui.workout) {
       document.body.classList.add('fullscreen');
     } else {
       clearWorkoutState();

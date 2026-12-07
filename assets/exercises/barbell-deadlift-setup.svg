@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" role="img" aria-labelledby="title desc">
+  <title id="title">Становая тяга со штангой: исходная позиция</title>
+  <desc id="desc">Атлет наклонён к грифу, стопы стоят под грифом, спина нейтральна.</desc>
+  <defs>
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1e7db"/><stop offset="1" stop-color="#929ba5"/></linearGradient>
+    <linearGradient id="cloth" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#e4e9ef"/><stop offset="1" stop-color="#667385"/></linearGradient>
+    <linearGradient id="iron" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#687485"/><stop offset="0.48" stop-color="#e0e5eb"/><stop offset="1" stop-color="#697587"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#111821" flood-opacity="0.22"/></filter>
+  </defs>
+  <rect x="12" y="12" width="696" height="456" rx="24" fill="#f4f6f8"/>
+  <path d="M38 395H682" stroke="#c5ccd5" stroke-width="3"/>
+  <rect x="48" y="34" width="96" height="32" rx="16" fill="#f05a24"/>
+  <text x="96" y="55" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="14" font-weight="700">СТАРТ</text>
+  <g filter="url(#shadow)" stroke="#4e5968" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M296 150c-22-11-43-4-55 14l-25 34c-6 8-2 19 8 21l44-23 42-15 33-4-8-27z" fill="url(#cloth)" stroke-width="3"/>
+    <path d="M331 143c15-5 30 3 35 17 5 15-3 29-19 33l-20-10-12-24z" fill="url(#skin)" stroke-width="3"/>
+    <path d="M349 158c12 6 22 17 27 29l-21 7-16-16z" fill="url(#skin)" stroke-width="2"/>
+    <path d="M284 202c-16 12-36 25-53 40l-27 30c-7 8-2 19 8 20 7 1 13-4 18-10l34-29 37-19z" fill="url(#skin)" stroke-width="3"/>
+    <path d="M302 191c-8 22-18 43-27 63l-18 49c-4 11 2 19 12 19 8 0 12-6 15-13l24-47 28-53z" fill="url(#skin)" stroke-width="3"/>
+    <path d="M262 226c-22 4-47 15-63 31l-24 29c-11 13-18 23-19 37l-3 35c-1 11 7 18 17 16 7-2 9-9 10-17l6-27 33-18c17-8 37-12 57-10l27-39z" fill="url(#cloth)" stroke-width="3"/>
+    <path d="M191 279c-16 11-27 26-31 45l-10 48c-2 11 4 18 14 17 8-1 11-8 13-15l14-39 25-35z" fill="url(#skin)" stroke-width="3"/>
+    <path d="M283 262c18 4 39 15 52 29l22 30c7 10 5 18-3 22-8 4-15-1-20-7l-24-25-40-7-29 28-13 37c-3 9-10 14-18 10-9-4-9-12-6-21l14-47c4-12 11-21 22-30z" fill="url(#cloth)" stroke-width="3"/>
+    <path d="M319 315c14 14 22 29 24 48l6 23c2 9-4 15-12 15-8 0-12-6-15-13l-12-28-25-23z" fill="url(#skin)" stroke-width="3"/>
+    <path d="M178 359c-3 9-12 17-22 24l-13 10c-6 5-4 12 4 13l46 1c10 0 15-6 12-15l-6-26z" fill="url(#skin)" stroke-width="3"/>
+    <path d="M329 369c3 7 10 13 18 18l13 8c7 5 4 12-4 13l-43 1c-10 0-15-6-12-14l7-25z" fill="url(#skin)" stroke-width="3"/>
+    <path d="M264 215c-4 9-7 18-9 28m-50 37c14-8 29-13 46-16m11 37c16-7 34-8 50-2" fill="none" stroke="#f05a24" stroke-width="5" opacity="0.85"/>
+    <path d="M365 327H113" stroke="url(#iron)" stroke-width="9"/>
+    <path d="M132 307v40m-12-35v30m214-35v40m12-35v30" stroke="#465160" stroke-width="8"/>
+    <path d="M120 317v20m238-20v20" stroke="#f05a24" stroke-width="3"/>
+  </g>
+  <path d="M409 326c21-63 31-96 35-130" fill="none" stroke="#f05a24" stroke-width="5" stroke-linecap="round" stroke-dasharray="8 8"/>
+  <path d="m432 205 13-15 7 18" fill="#f05a24"/>
+  <text x="510" y="369" fill="#667385" font-family="Arial,sans-serif" font-size="13" font-weight="700">Гриф над серединой стопы</text>
+  <text x="510" y="389" fill="#667385" font-family="Arial,sans-serif" font-size="13">Спина нейтральна</text>
+</svg>

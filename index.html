@@ -32,7 +32,7 @@
     </span>
     <span class="appbar-titles">
       <span class="app-title">HardBeat</span>
-      <span class="app-sub">Тренировки • Схемы</span>
+      <span class="app-sub">План тренировок</span>
     </span>
   </button>
   <div class="appbar-actions">
@@ -114,6 +114,21 @@
     <input type="text" id="picker-search" placeholder="🔍 Поиск упражнения или группы..." autocomplete="off">
     <div id="picker-chips" class="picker-chips"></div>
     <div id="picker-list" class="picker-list"></div>
+  </div>
+</div>
+
+<div id="movement-preview-modal" class="movement-preview-modal hidden" role="dialog" aria-modal="true" aria-labelledby="movement-preview-title">
+  <div class="movement-preview-panel">
+    <div class="movement-preview-head">
+      <div>
+        <h2 id="movement-preview-title">Техника упражнения</h2>
+        <div id="movement-preview-group" class="movement-preview-group"></div>
+      </div>
+      <button id="movement-preview-close" type="button" class="btn-icon" title="Закрыть" aria-label="Закрыть просмотр">✕</button>
+    </div>
+    <div class="movement-preview-window">
+      <div id="movement-preview-visual"></div>
+    </div>
   </div>
 </div>
 

@@ -63,6 +63,7 @@ function renderWorkout(el) {
   const reps = currentLog ? currentLog.reps : defaults.reps;
   let restLeft = 0;
   if (isRest) restLeft = Math.max(0, Math.ceil((w.restEndTime - Date.now()) / 1000));
+  if (isRest && restLeft <= 0) { finishRest(false); return; }
 
   el.innerHTML = `
     <div class="wo-head">
@@ -73,6 +74,7 @@ function renderWorkout(el) {
     <div class="wo-card">
       <h2 class="wo-exname">${esc(ex.name)}</h2>
       <div class="wo-meta">${ex.sets}×${ex.reps}${ex.weight ? ' · ' + ex.weight + ' кг' : ''}</div>
+      ${exerciseMovementSvg(ex.name, getExerciseGroup(ex.name))}
       ${defaults.hint && !logs.length ? `<div class="prev-hint">Прошлый раз: <b>${esc(defaults.hint.prev)}</b>${defaults.hint.suggest ? `<br>💡 Рекомендую: <span class="suggest">${defaults.hint.suggest} кг</span>` : ''}</div>` : ''}
       <details class="tech"><summary>Схема, техника и советы</summary>${renderSchemeCard(ex.name, ex.technique)}</details>
       <div class="sets-row">${Array.from({ length: ex.sets }, (_, i) => { const log = logs[i]; const cls = i < w.setIndex ? 'done' : i === w.setIndex ? 'current' : ''; return `<div class="set-pill ${cls}">${log ? log.weight+'×'+log.reps : i + 1}</div>`; }).join('')}</div>
@@ -114,4 +116,5 @@ function intervalTick() { const it = ui.interval; if (!it || it.paused) return; 
 function intervalAdvance() { const it = ui.interval; if (!it) return; if (it.phase === 'prep') { it.phase = 'work'; it.phaseEnd = Date.now() + it.work * 1000; beep(880, 2); } else if (it.phase === 'work') { if (it.round >= it.rounds) { it.phase = 'done'; clearInterval(it.handle); it.handle = null; beep(1046, 3, 0.5); updateIntervalUI(0); return; } if (it.rest > 0) { it.phase = 'rest'; it.phaseEnd = Date.now() + it.rest * 1000; beep(440, 1, 0.4); } else { it.round++; it.phase = 'work'; it.phaseEnd = Date.now() + it.work * 1000; beep(660, 1, 0.3); } } else if (it.phase === 'rest') { it.round++; it.phase = 'work'; it.phaseEnd = Date.now() + it.work * 1000; beep(880, 2); } updateIntervalUI(); }
 function updateIntervalUI(forceLeft) { const it = ui.interval; if (!it) return; const ov = document.getElementById('interval-overlay'); ov.className = 'interval-overlay phase-' + (it.phase === 'done' ? 'work' : it.phase); let phaseLabel = 'ПОДГОТОВКА'; if (it.phase === 'work') phaseLabel = 'РАБОТА'; else if (it.phase === 'rest') phaseLabel = 'ОТДЫХ'; else if (it.phase === 'done') phaseLabel = 'ГОТОВО'; let left = 0; if (it.phase !== 'done') { if (it.paused && it.pausedLeft != null) left = it.pausedLeft; else if (forceLeft !== undefined) left = forceLeft; else left = Math.max(0, Math.ceil((it.phaseEnd - Date.now()) / 1000)); } document.getElementById('int-phase').textContent = phaseLabel; document.getElementById('int-time').textContent = it.phase === 'done' ? '✓' : fmt(left); document.getElementById('int-round').textContent = it.phase === 'done' ? `Все ${it.rounds} кругов` : `Круг ${it.round} / ${it.rounds}`; document.getElementById('int-toggle').textContent = it.phase === 'done' ? 'Заново' : (it.paused ? 'Продолжить' : 'Пауза'); }
 function toggleInterval() { const it = ui.interval; if (!it) return; if (it.phase === 'done') { startInterval(); return; } if (it.paused) { it.phaseEnd = Date.now() + (it.pausedLeft || 0) * 1000; it.paused = false; it.pausedLeft = null; } else { it.pausedLeft = Math.max(0, Math.ceil((it.phaseEnd - Date.now()) / 1000)); it.paused = true; } updateIntervalUI(); }
+function resetInterval() { const it = ui.interval; if (!it) return; if (it.handle) clearInterval(it.handle); it.paused = false; it.pausedLeft = null; it.phase = it.prep > 0 ? 'prep' : 'work'; it.round = 1; it.phaseEnd = Date.now() + (it.prep > 0 ? it.prep : it.work) * 1000; updateIntervalUI(); it.handle = setInterval(intervalTick, 150); }
 function closeInterval() { stopInterval(); document.body.classList.remove('fullscreen'); render(); }
